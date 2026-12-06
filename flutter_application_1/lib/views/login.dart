@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/configs/colors.dart';
 import 'package:flutter_application_1/controllers/logincontroller.dart';
@@ -73,6 +75,10 @@ class LoginScreen extends StatelessWidget {
             MaterialButton(
               onPressed: () async {
                 loginController.saveUsername(usernameController.text);
+                loginController.login(
+                  usernameController.text,
+                  passwordController.text,
+                );
                 if (usernameController.text.isEmpty) {
                   Get.snackbar(
                     "Invalid",
@@ -86,14 +92,27 @@ class LoginScreen extends StatelessWidget {
                     snackPosition: SnackPosition.BOTTOM,
                   );
                 } else {
-                  //final response = await http.get(
-                  //  Uri.parse(
-                  //  "http://localhost/jewelerysales/login.php?phone=12345678&password=12345",
-                  //),
-                  //);
-                  //print(response.body);
+                  final response = await http.post(
+                    Uri.parse(
+                      "http://localhost/jewelerysales/login.php?email=${usernameController.text}&password=${passwordController}",
+                    ),
+                  );
 
-                  Get.offAndToNamed("/home");
+                  if (response.statusCode == 200) {
+                    final serverData = jsonDecode(response.body);
+                    if (serverData['success'] == true) {
+                      String email = serverData["user"][0]["email"];
+                      print(email); //stored in shared preferences
+                      Get.toNamed('/home');
+                    } else {
+                      Get.snackbar("Wrong Credentials", serverData["message"]);
+                    }
+                  } else {
+                    Get.snackbar(
+                      "Server Error",
+                      "Error occured while logging in",
+                    );
+                  }
 
                   // Get.offAndToNamed("/home");
                 }

@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/configs/colors.dart';
+import 'package:flutter_application_1/controllers/registrationcontroller.dart';
 import 'package:get/get.dart';
-
-TextEditingController nameController = TextEditingController();
-TextEditingController emailController = TextEditingController();
-TextEditingController phoneController = TextEditingController();
-TextEditingController passwordController = TextEditingController();
-TextEditingController confirmpasswordController = TextEditingController();
 
 class RegistrationScreen extends StatelessWidget {
   const RegistrationScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final RegistrationController controller = Get.put(RegistrationController());
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Registration Page"),
+        title: const Text("Registration Page"),
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
         centerTitle: true,
@@ -25,13 +22,13 @@ class RegistrationScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(0, 0, 20, 100),
           children: [
-            SizedBox(height: 55),
+            const SizedBox(height: 55),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [Image.asset("Frog.png", height: 100)],
             ),
-            SizedBox(height: 25),
-            Text(
+            const SizedBox(height: 25),
+            const Text(
               "Your Name",
               style: TextStyle(
                 fontSize: 20,
@@ -40,14 +37,14 @@ class RegistrationScreen extends StatelessWidget {
               ),
             ),
             TextField(
-              controller: nameController,
-              decoration: InputDecoration(
-                hint: Text("Enter Your Name"),
+              controller: controller.nameController,
+              decoration: const InputDecoration(
+                hintText: "Enter Your Name",
                 border: OutlineInputBorder(),
               ),
             ),
-            SizedBox(height: 25),
-            Text(
+            const SizedBox(height: 25),
+            const Text(
               "Your Email",
               style: TextStyle(
                 fontSize: 20,
@@ -56,14 +53,15 @@ class RegistrationScreen extends StatelessWidget {
               ),
             ),
             TextField(
-              controller: emailController,
-              decoration: InputDecoration(
-                hint: Text("Enter Your email"),
+              controller: controller.emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                hintText: "Enter Your email",
                 border: OutlineInputBorder(),
               ),
             ),
-            SizedBox(height: 25),
-            Text(
+            const SizedBox(height: 25),
+            const Text(
               "Your Phone Number",
               style: TextStyle(
                 fontSize: 20,
@@ -72,14 +70,15 @@ class RegistrationScreen extends StatelessWidget {
               ),
             ),
             TextField(
-              controller: phoneController,
-              decoration: InputDecoration(
-                hint: Text("Enter Your Phone No."),
+              controller: controller.phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                hintText: "Enter Your Phone No.",
                 border: OutlineInputBorder(),
               ),
             ),
-            SizedBox(height: 25),
-            Text(
+            const SizedBox(height: 25),
+            const Text(
               "Your Password",
               style: TextStyle(
                 fontSize: 20,
@@ -87,17 +86,27 @@ class RegistrationScreen extends StatelessWidget {
                 color: Colors.black,
               ),
             ),
-            TextField(
-              controller: passwordController,
-              decoration: InputDecoration(
-                hint: Text("Enter Your Password"),
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
-                suffixIcon: Icon(Icons.visibility),
+            Obx(
+              () => TextField(
+                controller: controller.passwordController,
+                obscureText: controller.hidePassword.value,
+                decoration: InputDecoration(
+                  hintText: "Enter Your Password",
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.lock),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      controller.hidePassword.value
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                    ),
+                    onPressed: () => controller.hidePassword.toggle(),
+                  ),
+                ),
               ),
             ),
-            SizedBox(height: 25),
-            Text(
+            const SizedBox(height: 25),
+            const Text(
               "Confirm Password",
               style: TextStyle(
                 fontSize: 20,
@@ -105,55 +114,60 @@ class RegistrationScreen extends StatelessWidget {
                 color: Colors.black,
               ),
             ),
-            TextField(
-              controller: confirmpasswordController,
-              decoration: InputDecoration(
-                hint: Text("Confirm your Password"),
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
-                suffixIcon: Icon(Icons.visibility),
-              ),
-            ),
-            SizedBox(height: 25),
-            MaterialButton(
-              onPressed: () {
-                if (nameController.text.isEmpty &&
-                    emailController.text.isEmpty &&
-                    phoneController.text.isEmpty &&
-                    passwordController.text.isEmpty &&
-                    confirmpasswordController.text.isEmpty) {
-                  Get.snackbar(
-                    "Invalid",
-                    "Kindly fill in all entries correctly",
-                    snackPosition: SnackPosition.BOTTOM,
-                  );
-                } else {
-                  Get.snackbar(
-                    "Successful",
-                    "Account Registered",
-                    snackPosition: SnackPosition.BOTTOM,
-                  );
-                }
-              },
-              color: secondaryColor,
-              height: 50,
-              minWidth: double.infinity,
-              child: Text(
-                "Sign Up",
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
+            Obx(
+              () => TextField(
+                controller: controller.confirmPasswordController,
+                obscureText: controller.hideConfirmPassword.value,
+                decoration: InputDecoration(
+                  hintText: "Confirm your Password",
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.lock),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      controller.hideConfirmPassword.value
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                    ),
+                    onPressed: () => controller.hideConfirmPassword.toggle(),
+                  ),
                 ),
               ),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 25),
+            Obx(
+              () => MaterialButton(
+                onPressed: controller.isLoading.value
+                    ? null
+                    : () => controller.registerUser(),
+                color: secondaryColor,
+                height: 50,
+                minWidth: double.infinity,
+                child: controller.isLoading.value
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
+                      )
+                    : const Text(
+                        "Sign Up",
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
-                Text("Already have an account?"),
-                SizedBox(height: 5),
+                const Text("Already have an account?"),
+                const SizedBox(width: 5),
                 GestureDetector(
-                  child: Text(
+                  child: const Text(
                     "Sign in",
                     style: TextStyle(color: Colors.pinkAccent),
                   ),
